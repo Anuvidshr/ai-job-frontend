@@ -64,23 +64,47 @@ export default function App() {
     if (!result) return;
     const content = `RESUME MATCH REPORT
 Generated: ${new Date().toLocaleString()}
-${'='.repeat(50)}
+${'='.repeat(60)}
 
 MATCH SCORE: ${result.matchScore}/100
 VERDICT: ${result.verdict}
 
+${'='.repeat(60)}
+MATCH BREAKDOWN:
+${result.matchBreakdown ? `
+Skills Match: ${result.matchBreakdown.skillsMatch}
+Experience Match: ${result.matchBreakdown.experienceMatch}
+Education Match: ${result.matchBreakdown.educationMatch}
+` : ''}
+
+${'='.repeat(60)}
 STRENGTHS:
-${result.strengths?.map(s => '  • ' + s).join('\n')}
+${result.strengths?.map(s => '  ✓ ' + s).join('\n')}
 
-GAPS:
-${result.gaps?.map(g => '  • ' + g).join('\n')}
+${'='.repeat(60)}
+GAPS TO ADDRESS:
+${result.gaps?.map(g => '  ✗ ' + g).join('\n')}
 
-SUGGESTIONS TO IMPROVE:
-${result.suggestions?.map(s => '  • ' + s).join('\n')}
+${'='.repeat(60)}
+ACTIONABLE SUGGESTIONS:
+${result.suggestions?.map((s, i) => '  ' + (i + 1) + '. ' + s).join('\n')}
 
+${'='.repeat(60)}
 KEYWORD ANALYSIS:
+${result.keywordAnalysis ? `
+Matched Keywords (${result.keywordAnalysis.matched?.length || 0}):
+${result.keywordAnalysis.matched?.map(k => '  ✓ ' + k).join('\n')}
+
+Missing Keywords (${result.keywordAnalysis.missing?.length || 0}):
+${result.keywordAnalysis.missing?.map(k => '  ✗ ' + k).join('\n')}
+
+Required Keywords (${result.keywordAnalysis.required?.length || 0}):
+${result.keywordAnalysis.required?.map(k => '  - ' + k).join('\n')}
+` : `
 ${result.keywords?.map(k => '  ' + k).join('\n')}
-${'='.repeat(50)}
+`}
+
+${'='.repeat(60)}
 `;
     const blob = new Blob([content], { type: 'text/plain' });
     const url = URL.createObjectURL(blob);
@@ -223,49 +247,110 @@ Job title, responsibilities, required skills, qualifications..."
                       <h3 style={{ margin: '0 0 16px', color: '#22c55e', fontSize: 15, display: 'flex', alignItems: 'center', gap: 8 }}>✅ Strengths</h3>
                       {result.strengths?.map((s, i) => (
                         <div key={i} style={{ padding: '8px 0', borderBottom: '1px solid rgba(255,255,255,0.05)', color: 'rgba(255,255,255,0.75)', fontSize: 13, lineHeight: 1.5 }}>
-                          {s}
+                          • {s}
                         </div>
                       ))}
                     </div>
 
                     {/* Gaps */}
                     <div style={{ background: 'rgba(239,68,68,0.05)', border: '1px solid rgba(239,68,68,0.15)', borderRadius: 16, padding: 20 }}>
-                      <h3 style={{ margin: '0 0 16px', color: '#f87171', fontSize: 15, display: 'flex', alignItems: 'center', gap: 8 }}>❌ Gaps</h3>
+                      <h3 style={{ margin: '0 0 16px', color: '#f87171', fontSize: 15, display: 'flex', alignItems: 'center', gap: 8 }}>❌ Gaps to Address</h3>
                       {result.gaps?.map((g, i) => (
                         <div key={i} style={{ padding: '8px 0', borderBottom: '1px solid rgba(255,255,255,0.05)', color: 'rgba(255,255,255,0.75)', fontSize: 13, lineHeight: 1.5 }}>
-                          {g}
+                          • {g}
                         </div>
                       ))}
                     </div>
 
                     {/* Suggestions */}
                     <div style={{ background: 'rgba(99,102,241,0.05)', border: '1px solid rgba(99,102,241,0.2)', borderRadius: 16, padding: 20 }}>
-                      <h3 style={{ margin: '0 0 16px', color: '#a5b4fc', fontSize: 15, display: 'flex', alignItems: 'center', gap: 8 }}>💡 Suggestions</h3>
+                      <h3 style={{ margin: '0 0 16px', color: '#a5b4fc', fontSize: 15, display: 'flex', alignItems: 'center', gap: 8 }}>💡 Actionable Suggestions</h3>
                       {result.suggestions?.map((s, i) => (
                         <div key={i} style={{ padding: '8px 0', borderBottom: '1px solid rgba(255,255,255,0.05)', color: 'rgba(255,255,255,0.75)', fontSize: 13, lineHeight: 1.5 }}>
-                          {s}
+                          • {s}
                         </div>
                       ))}
                     </div>
                   </div>
 
-                  {/* Keywords */}
-                  <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 16, padding: 24 }}>
-                    <h3 style={{ margin: '0 0 16px', color: '#f1f5f9', fontSize: 15 }}>🔑 Keyword Analysis</h3>
-                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-                      {result.keywords?.map((k, i) => {
-                        const present = k.startsWith('✓');
-                        return (
-                          <span key={i} style={{ padding: '6px 14px', borderRadius: 20, fontSize: 13, fontWeight: 600, background: present ? 'rgba(34,197,94,0.15)' : 'rgba(239,68,68,0.12)', color: present ? '#4ade80' : '#f87171', border: `1px solid ${present ? 'rgba(34,197,94,0.3)' : 'rgba(239,68,68,0.25)'}` }}>
-                            {k}
-                          </span>
-                        );
-                      })}
+                  {/* Match Breakdown */}
+                  {result.matchBreakdown && (
+                    <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 16, padding: 24, marginBottom: 20 }}>
+                      <h3 style={{ margin: '0 0 16px', color: '#f1f5f9', fontSize: 15 }}>📊 Match Breakdown</h3>
+                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 16 }}>
+                        <div style={{ background: 'rgba(99,102,241,0.08)', borderRadius: 12, padding: 16 }}>
+                          <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.5)', marginBottom: 8 }}>Skills Match</div>
+                          <div style={{ fontSize: 14, color: '#a5b4fc', fontWeight: 600 }}>{result.matchBreakdown.skillsMatch}</div>
+                        </div>
+                        <div style={{ background: 'rgba(99,102,241,0.08)', borderRadius: 12, padding: 16 }}>
+                          <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.5)', marginBottom: 8 }}>Experience Match</div>
+                          <div style={{ fontSize: 14, color: '#a5b4fc', fontWeight: 600 }}>{result.matchBreakdown.experienceMatch}</div>
+                        </div>
+                        <div style={{ background: 'rgba(99,102,241,0.08)', borderRadius: 12, padding: 16 }}>
+                          <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.5)', marginBottom: 8 }}>Education Match</div>
+                          <div style={{ fontSize: 14, color: '#a5b4fc', fontWeight: 600 }}>{result.matchBreakdown.educationMatch}</div>
+                        </div>
+                      </div>
                     </div>
-                    <p style={{ margin: '12px 0 0', fontSize: 12, color: 'rgba(255,255,255,0.3)' }}>
-                      ✓ = Found in your resume &nbsp;|&nbsp; ✗ = Missing from your resume
-                    </p>
-                  </div>
+                  )}
+
+                  {/* Keywords Analysis */}
+                  {result.keywordAnalysis ? (
+                    <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 16, padding: 24 }}>
+                      <h3 style={{ margin: '0 0 16px', color: '#f1f5f9', fontSize: 15 }}>🔑 Keyword Analysis</h3>
+                      
+                      <div style={{ marginBottom: 20 }}>
+                        <div style={{ fontSize: 13, color: 'rgba(255,255,255,0.5)', marginBottom: 8 }}>✓ Matched Keywords ({result.keywordAnalysis.matched?.length || 0})</div>
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                          {result.keywordAnalysis.matched?.map((k, i) => (
+                            <span key={i} style={{ padding: '6px 14px', borderRadius: 20, fontSize: 12, fontWeight: 600, background: 'rgba(34,197,94,0.15)', color: '#4ade80', border: '1px solid rgba(34,197,94,0.3)' }}>
+                              ✓ {k}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div style={{ marginBottom: 20 }}>
+                        <div style={{ fontSize: 13, color: 'rgba(255,255,255,0.5)', marginBottom: 8 }}>✗ Missing Keywords ({result.keywordAnalysis.missing?.length || 0})</div>
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                          {result.keywordAnalysis.missing?.map((k, i) => (
+                            <span key={i} style={{ padding: '6px 14px', borderRadius: 20, fontSize: 12, fontWeight: 600, background: 'rgba(239,68,68,0.12)', color: '#f87171', border: '1px solid rgba(239,68,68,0.25)' }}>
+                              ✗ {k}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div>
+                        <div style={{ fontSize: 13, color: 'rgba(255,255,255,0.5)', marginBottom: 8 }}>Required Keywords ({result.keywordAnalysis.required?.length || 0})</div>
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                          {result.keywordAnalysis.required?.map((k, i) => (
+                            <span key={i} style={{ padding: '6px 14px', borderRadius: 20, fontSize: 12, fontWeight: 600, background: 'rgba(255,255,255,0.05)', color: 'rgba(255,255,255,0.6)', border: '1px solid rgba(255,255,255,0.15)' }}>
+                              {k}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  ) : (
+                    <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 16, padding: 24 }}>
+                      <h3 style={{ margin: '0 0 16px', color: '#f1f5f9', fontSize: 15 }}>🔑 Keyword Analysis</h3>
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                        {result.keywords?.map((k, i) => {
+                          const present = k.startsWith('✓');
+                          return (
+                            <span key={i} style={{ padding: '6px 14px', borderRadius: 20, fontSize: 13, fontWeight: 600, background: present ? 'rgba(34,197,94,0.15)' : 'rgba(239,68,68,0.12)', color: present ? '#4ade80' : '#f87171', border: `1px solid ${present ? 'rgba(34,197,94,0.3)' : 'rgba(239,68,68,0.25)'}` }}>
+                              {k}
+                            </span>
+                          );
+                        })}
+                      </div>
+                      <p style={{ margin: '12px 0 0', fontSize: 12, color: 'rgba(255,255,255,0.3)' }}>
+                        ✓ = Found in your resume &nbsp;|&nbsp; ✗ = Missing from your resume
+                      </p>
+                    </div>
+                  )}
+
 
                 </div>
               )}
